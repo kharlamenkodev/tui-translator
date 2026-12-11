@@ -1,0 +1,28 @@
+[package]
+name = "tui-translator"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+readme = "README.md"
+publish = false
+
+[lib]
+name = "tui_translator"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tran"
+path = "src/main.rs"
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

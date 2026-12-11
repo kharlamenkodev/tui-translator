@@ -1,0 +1,12 @@
+[files]
+# Planning artifacts (.scratch) are authored by the Feature Planner, not by
+# implementers; exclude them so a ticket run never "fixes" them mid-run.
+extend-exclude = [".git/", "Cargo.lock", "mise.lock", "target/", ".scratch/"]
+
+[default.extend-words]
+# Crate and tool names used by the project.
+ratatui = "ratatui"
+crossterm = "crossterm"
+tokio = "tokio"
+mise = "mise"
+nextest = "nextest"

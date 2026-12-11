@@ -1,0 +1,13 @@
+/target/
+.scratch/
+mise.local.toml
+mise.local.lock
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__/
+*.swp
+*.swo
+.idea/
+.vscode/

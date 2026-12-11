@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -ne 1 ]; then
+  printf '%s\n' 'usage: commit-msg <message-file>' >&2
+  exit 1
+fi
+
+if ! command -v mise >/dev/null 2>&1; then
+  printf '%s\n' 'Conventional Commits check requires mise on PATH. Install mise and run mise install --locked.' >&2
+  exit 1
+fi
+
+if ! awk 'NR == 2 && $0 !~ /^[[:space:]]*$/ { exit 1 }' "$1"; then
+  printf '%s\n' 'Conventional Commits requires a blank line between the subject and body or footers.' >&2
+  exit 1
+fi
+
+hook_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false exec mise --cd "$hook_root" exec --no-deps -- cog verify --file - <"$1"

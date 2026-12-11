@@ -1,0 +1,10 @@
+[profile.default]
+# No per-test deadlines and no global time budget: tests run to completion.
+retries = 0
+
+[profile.ci]
+fail-fast = false
+status-level = "all"
+
+[profile.ci.junit]
+path = "junit.xml"
