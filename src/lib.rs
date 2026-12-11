@@ -4,3 +4,4 @@ pub mod backends;
 pub mod config;
 pub mod lang;
 pub mod model;
+pub mod repl;

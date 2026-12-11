@@ -102,13 +102,13 @@ fn serve_connection(mut stream: TcpStream, google: &MockResponse, mymemory: &Moc
 }
 
 #[test]
-fn prints_usage_and_exits_2_without_arguments() {
+fn no_arguments_without_a_tty_prints_usage_and_exits_2() {
     let output = assert_cmd::Command::cargo_bin("tran")
         .expect("tran binary is built for integration tests")
         .assert()
         .failure()
         .code(2)
-        .stderr("usage: tran <text>\n");
+        .stderr("usage: tran <text> (interactive REPL requires a terminal)\n");
     assert!(output.get_output().stdout.is_empty());
 }
 

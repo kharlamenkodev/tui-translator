@@ -6,7 +6,7 @@ version = 2
 
 [licenses]
 version = 2
-allow = ["MIT", "Apache-2.0", "Unicode-3.0", "ISC", "BSD-3-Clause", "CDLA-Permissive-2.0"]
+allow = ["MIT", "Apache-2.0", "Unicode-3.0", "ISC", "BSD-3-Clause", "CDLA-Permissive-2.0", "Zlib"]
 unused-allowed-license = "allow"
 
 [licenses.private]
@@ -14,11 +14,16 @@ unused-allowed-license = "allow"
 ignore = true
 
 [bans]
-# base64 0.22 (reqwest) vs 0.23 (hyper-util), and windows-sys 0.52 (ring) vs
-# 0.61 (tokio/quinn), are transitive duplicates we cannot unify; skip only these.
+# base64 0.22 (reqwest) vs 0.23 (hyper-util), windows-sys 0.52 (ring) vs
+# 0.61 (tokio/quinn), and syn 2 (strum/derive_more via ratatui) vs 3 (serde/darling)
+# are transitive duplicates we cannot unify; skip only these.
 multiple-versions = "warn"
 wildcards = "deny"
-skip = [{ name = "base64", version = "=0.22.1" }, { name = "windows-sys", version = "=0.52.0" }]
+skip = [
+  { name = "base64", version = "=0.22.1" },
+  { name = "windows-sys", version = "=0.52.0" },
+  { name = "syn", version = "=2.0.119" },
+]
 
 [sources]
 unknown-registry = "deny"
