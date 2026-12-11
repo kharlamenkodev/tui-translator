@@ -11,6 +11,15 @@ backends behind a swappable `Translator` trait so offline backends can be added 
 
 ## Installation
 
+**One-liner (Linux x86_64):**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kharlamenkodev/tui-translator/main/install.sh | bash
+```
+
+Downloads the latest prebuilt static binary and installs it to `~/.local/bin`
+(override with `TRAN_INSTALL_DIR=/custom/path`). No Rust toolchain required.
+
 **From source (any platform with Rust 1.94+):**
 
 ```sh
@@ -55,6 +64,15 @@ results in `target/ci/stages.tsv`.
 
 ```sh
 cargo run --bin tran -- "Hello"
+```
+
+## Releasing
+
+Cut a release by pushing a version tag; the `release` workflow builds the static
+binary and attaches it to the GitHub Release that `install.sh` downloads:
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0
 ```
 
 ## License

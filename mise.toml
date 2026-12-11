@@ -27,7 +27,7 @@ run = [
   "cargo fmt --all",
   "taplo fmt",
   "dprint fmt",
-  "shfmt -w -i 2 -ln posix .githooks/commit-msg .config/ci/*.sh",
+  "shfmt -w -i 2 -ln posix .githooks/commit-msg .config/ci/*.sh install.sh",
 ]
 
 [tasks."fmt:check"]
@@ -36,7 +36,7 @@ run = [
   "cargo fmt --all -- --check",
   "taplo fmt --check",
   "dprint check",
-  "shfmt -d -i 2 -ln posix .githooks/commit-msg .config/ci/*.sh",
+  "shfmt -d -i 2 -ln posix .githooks/commit-msg .config/ci/*.sh install.sh",
 ]
 
 [tasks.check]
@@ -62,11 +62,11 @@ run = "cargo install --path . --locked"
 
 [tasks."lint:workflows"]
 description = "Lint GitHub Actions workflows"
-run = "actionlint .github/workflows/ci.yml"
+run = "actionlint .github/workflows/*.yml"
 
 [tasks."lint:shell"]
 description = "Lint Git hook and local pipeline scripts"
-run = "shellcheck --shell=sh .githooks/commit-msg .config/ci/*.sh"
+run = "shellcheck --shell=sh .githooks/commit-msg .config/ci/*.sh install.sh"
 
 [tasks."lint:spelling"]
 description = "Check spelling in source, configuration, and documentation"
