@@ -2,6 +2,7 @@
 
 use std::io::{self, IsTerminal};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use anyhow::Context;
 // Direct `crossterm` dep enables the `event-stream` feature; same crate as `ratatui::crossterm`.
@@ -15,13 +16,19 @@ use ratatui::crossterm::execute;
 use ratatui::crossterm::terminal::{
     EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
 };
-use ratatui::layout::{Constraint, Layout};
-use ratatui::widgets::{Block, Paragraph};
+use ratatui::style::Style;
+use ratatui::widgets::Block;
 use ratatui_textarea::TextArea;
 use tokio::sync::mpsc;
 
 use crate::lang::{Direction, Lang, default_direction};
 use crate::model::{DynTranslator, TranslateError, Translation};
+use crate::render::{render, script_style};
+
+struct TranslationOutcome {
+    result: Result<Translation, TranslateError>,
+    latency: Duration,
+}
 
 /// State of the translation shown below the input box.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,14 +62,18 @@ pub struct App {
     pub direction: Direction,
     /// Current translation status.
     pub state: AppState,
-    backend: DynTranslator,
+    /// Round-trip latency of the most recent translation request, if any.
+    pub latency: Option<Duration>,
+    pub(crate) backend: DynTranslator,
 }
 
 impl App {
     /// Creates an idle REPL backed by `backend`.
     pub fn new(backend: DynTranslator) -> Self {
         let mut input = TextArea::default();
-        input.set_block(Block::bordered().title("Input (Enter to translate)"));
+        input.set_block(Block::default());
+        input.set_cursor_line_style(Style::default());
+        input.set_style(script_style(""));
         Self {
             input,
             direction: Direction {
@@ -70,6 +81,7 @@ impl App {
                 to: Lang::Ru,
             },
             state: AppState::Idle,
+            latency: None,
             backend,
         }
     }
@@ -88,8 +100,10 @@ impl App {
             return None;
         }
         let direction = default_direction(text);
+        self.input.set_style(script_style(text));
         self.direction = direction;
         self.state = AppState::Translating;
+        self.latency = None;
         Some(direction)
     }
 
@@ -114,32 +128,15 @@ impl App {
             },
             _ => {
                 self.input.input(key);
+                self.input.set_style(script_style(&self.input_text()));
                 AppAction::Continue
             }
         }
     }
 
-    /// Draws the minimal placeholder UI (replaced by the polished layout in ticket 05).
+    /// Draws the shared polished layout (mockup 4).
     pub fn render(&self, frame: &mut Frame<'_>) {
-        let [input_area, output_area] =
-            Layout::vertical([Constraint::Length(3), Constraint::Min(1)]).areas(frame.area());
-        frame.render_widget(&self.input, input_area);
-
-        let cursor = self.input.screen_cursor();
-        frame.set_cursor_position((
-            input_area.x + 1 + cursor.col as u16,
-            input_area.y + 1 + cursor.row as u16,
-        ));
-
-        let body = match &self.state {
-            AppState::Idle => {
-                "Type a phrase and press Enter (Esc, Ctrl+C, or q to quit)".to_owned()
-            }
-            AppState::Translating => "Translating…".to_owned(),
-            AppState::Done(translation) => translation.primary.clone(),
-            AppState::Error(message) => format!("Error: {message}"),
-        };
-        frame.render_widget(Paragraph::new(body), output_area);
+        render(frame, self);
     }
 }
 
@@ -178,7 +175,7 @@ async fn event_loop(
 ) -> anyhow::Result<()> {
     let mut app = App::new(backend);
     let mut events = EventStream::new();
-    let (tx, mut rx) = mpsc::channel::<Result<Translation, TranslateError>>(8);
+    let (tx, mut rx) = mpsc::channel::<TranslationOutcome>(8);
     terminal.draw(|frame| app.render(frame))?;
 
     loop {
@@ -192,10 +189,15 @@ async fn event_loop(
                         let backend = Arc::clone(&app.backend);
                         let tx = tx.clone();
                         tokio::spawn(async move {
+                            let started = Instant::now();
                             let result = backend
                                 .translate(&text, direction.from, direction.to)
                                 .await;
-                            let _ = tx.send(result).await;
+                            let outcome = TranslationOutcome {
+                                result,
+                                latency: started.elapsed(),
+                            };
+                            let _ = tx.send(outcome).await;
                         });
                     }
                     AppAction::Continue => {}
@@ -204,7 +206,10 @@ async fn event_loop(
                 Some(Err(err)) => return Err(err).context("terminal event stream failed"),
                 None => break,
             },
-            Some(result) = rx.recv() => app.apply_result(result),
+            Some(TranslationOutcome { result, latency }) = rx.recv() => {
+                app.latency = Some(latency);
+                app.apply_result(result);
+            },
         }
         terminal.draw(|frame| app.render(frame))?;
     }

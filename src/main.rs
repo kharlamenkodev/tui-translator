@@ -1,8 +1,11 @@
 //! `tran` binary entry point (one-shot and interactive REPL modes).
 
+use std::io::IsTerminal;
+use std::time::Instant;
+
 use tui_translator::config::{BackendConfig, build_backend};
 use tui_translator::model::DynTranslator;
-use tui_translator::{lang, repl};
+use tui_translator::{lang, render, repl};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -21,8 +24,18 @@ async fn main() -> anyhow::Result<()> {
 
 async fn one_shot(backend: DynTranslator, text: &str) -> anyhow::Result<()> {
     let dir = lang::default_direction(text);
-    match backend.translate(text, dir.from, dir.to).await {
-        Ok(t) => println!("{}", t.primary),
+    let started = Instant::now();
+    let result = backend.translate(text, dir.from, dir.to).await;
+    let latency = started.elapsed();
+    match result {
+        Ok(t) => {
+            let output = if std::io::stdout().is_terminal() {
+                render::render_colored(text, &t, dir, Some(latency))
+            } else {
+                render::render_plain(&t)
+            };
+            println!("{output}");
+        }
         Err(e) => {
             eprintln!("{e}");
             std::process::exit(1);
