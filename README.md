@@ -1,5 +1,7 @@
 # TUI Translator (`tran`)
 
+[![CI](https://github.com/kharlamenkodev/tui-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kharlamenkodev/tui-translator/actions/workflows/ci.yml)
+
 A fast, zero-config English ↔ Russian terminal translator. `tran` runs both as a
 one-shot command and as a lightweight interactive REPL, using free, keyless online
 backends behind a swappable `Translator` trait so offline backends can be added later.
