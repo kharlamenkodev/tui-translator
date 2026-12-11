@@ -1,6 +1,6 @@
-//! `tran` binary entry point (one-shot and interactive REPL modes).
+//! `tran` binary entry point (one-shot, piped stdin, and interactive REPL modes).
 
-use std::io::IsTerminal;
+use std::io::{IsTerminal, read_to_string};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -39,16 +39,18 @@ async fn main() -> anyhow::Result<()> {
     let backend = build_backend(BackendConfig::Google, reqwest::Client::new());
     let clipboard: ClipboardFn = Arc::new(clipboard::copy);
     let args = parse_args(std::env::args().skip(1));
-    match args.text {
-        Some(text) => one_shot(backend, &text, args.swap, args.copy, &clipboard).await,
-        None => {
-            if let Err(err) = repl::run(backend).await {
-                eprintln!("usage: tran [--swap] [--copy] <text> ({err})");
-                std::process::exit(2);
-            }
-            Ok(())
-        }
+    if let Some(text) = args.text {
+        return one_shot(backend, &text, args.swap, args.copy, false, &clipboard).await;
     }
+    if !std::io::stdin().is_terminal() {
+        let text = read_to_string(std::io::stdin())?;
+        return one_shot(backend, &text, args.swap, args.copy, true, &clipboard).await;
+    }
+    if let Err(err) = repl::run(backend).await {
+        eprintln!("usage: tran [--swap] [--copy] <text> ({err})");
+        std::process::exit(2);
+    }
+    Ok(())
 }
 
 async fn one_shot(
@@ -56,8 +58,13 @@ async fn one_shot(
     text: &str,
     swap: bool,
     copy: bool,
+    plain: bool,
     clipboard: &ClipboardFn,
 ) -> anyhow::Result<()> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Ok(());
+    }
     let mut dir = lang::default_direction(text);
     if swap {
         dir = dir.flipped();
@@ -67,7 +74,7 @@ async fn one_shot(
     let latency = started.elapsed();
     match result {
         Ok(t) => {
-            let output = if std::io::stdout().is_terminal() {
+            let output = if !plain && std::io::stdout().is_terminal() {
                 render::render_colored(text, &t, dir, Some(latency))
             } else {
                 render::render_plain(&t)
@@ -143,7 +150,16 @@ mod tests {
         let backend: DynTranslator = Arc::new(StubTranslator);
         let clipboard: ClipboardFn =
             Arc::new(|_| Err(ClipboardError::Unavailable("no display".to_owned())));
-        let result = one_shot(backend, "Hello", true, true, &clipboard).await;
+        let result = one_shot(backend, "Hello", true, true, false, &clipboard).await;
+        assert!(result.is_ok());
+    }
+
+    #[tokio::test]
+    async fn one_shot_with_blank_input_skips_translation() {
+        let backend: DynTranslator = Arc::new(StubTranslator);
+        let clipboard: ClipboardFn =
+            Arc::new(|_| Err(ClipboardError::Unavailable("no display".to_owned())));
+        let result = one_shot(backend, " \n\t ", false, false, true, &clipboard).await;
         assert!(result.is_ok());
     }
 }

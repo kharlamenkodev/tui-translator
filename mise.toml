@@ -52,6 +52,10 @@ description = "Build public Rust documentation with warnings as errors"
 env = { RUSTDOCFLAGS = "-D warnings" }
 run = "cargo doc --workspace --all-features --no-deps --locked"
 
+[tasks."build:release"]
+description = "Build a static x86_64 Linux musl release binary"
+run = "cargo build --release --target x86_64-unknown-linux-musl --locked"
+
 [tasks."lint:workflows"]
 description = "Lint GitHub Actions workflows"
 run = "actionlint .github/workflows/ci.yml"

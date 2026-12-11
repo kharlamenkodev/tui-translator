@@ -53,15 +53,20 @@ impl MockServer {
         }
     }
 
-    fn command(&self, text: &str) -> assert_cmd::Command {
+    fn mock_command(&self) -> assert_cmd::Command {
         let mut cmd = assert_cmd::Command::cargo_bin("tran")
             .expect("tran binary is built for integration tests");
         cmd.env("TRAN_GOOGLE_ENDPOINT", format!("{}/google", self.base_url))
             .env(
                 "TRAN_MYMEMORY_ENDPOINT",
                 format!("{}/mymemory", self.base_url),
-            )
-            .arg(text);
+            );
+        cmd
+    }
+
+    fn command(&self, text: &str) -> assert_cmd::Command {
+        let mut cmd = self.mock_command();
+        cmd.arg(text);
         cmd
     }
 
@@ -121,14 +126,124 @@ fn serve_connection(
 }
 
 #[test]
-fn no_arguments_without_a_tty_prints_usage_and_exits_2() {
-    let output = assert_cmd::Command::cargo_bin("tran")
-        .expect("tran binary is built for integration tests")
+fn pipes_stdin_through_the_translator() {
+    let server = MockServer::start(
+        MockResponse {
+            status: "200 OK",
+            retry_after: None,
+            body: r#"[[["Привет из stdin","Hello",null,null,1]],null,"en"]"#,
+        },
+        MockResponse {
+            status: "500 Internal Server Error",
+            retry_after: None,
+            body: "{}",
+        },
+    );
+    server
+        .mock_command()
+        .write_stdin("Hello\n")
         .assert()
-        .failure()
-        .code(2)
-        .stderr("usage: tran [--swap] [--copy] <text> (interactive REPL requires a terminal)\n");
-    assert!(output.get_output().stdout.is_empty());
+        .success()
+        .stdout("Привет из stdin\n");
+
+    let paths = server.recorded_paths();
+    let google_path = paths
+        .iter()
+        .find(|path| path.starts_with("/google"))
+        .expect("Google endpoint was called for piped stdin");
+    assert!(google_path.contains("q=Hello"), "query: {google_path}");
+}
+
+#[test]
+fn emits_no_ansi_when_stdout_is_not_a_tty() {
+    let server = MockServer::start(
+        MockResponse {
+            status: "200 OK",
+            retry_after: None,
+            body: r#"[[["Как дела?","How are you?",null,null,1],["Как поживаешь?","How are you?",null,null,1]],null,"en"]"#,
+        },
+        MockResponse {
+            status: "500 Internal Server Error",
+            retry_after: None,
+            body: "{}",
+        },
+    );
+    let output = server
+        .mock_command()
+        .write_stdin("How are you?")
+        .assert()
+        .success()
+        .get_output()
+        .clone();
+    assert!(
+        !output.stdout.contains(&0x1b),
+        "stdout must not contain ANSI escapes"
+    );
+    let stdout = String::from_utf8(output.stdout).expect("UTF-8 stdout");
+    assert!(
+        !stdout.contains("Copy ("),
+        "plain output must omit TUI hints: {stdout}"
+    );
+}
+
+#[test]
+fn ignores_empty_stdin_gracefully() {
+    let server = MockServer::start(
+        MockResponse {
+            status: "200 OK",
+            retry_after: None,
+            body: r#"[[["ОтГугла","Hello",null,null,1]],null,"en"]"#,
+        },
+        MockResponse {
+            status: "500 Internal Server Error",
+            retry_after: None,
+            body: "{}",
+        },
+    );
+    for input in ["", "  \n\t  "] {
+        server
+            .mock_command()
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout("")
+            .stderr("");
+    }
+    server
+        .command("   ")
+        .assert()
+        .success()
+        .stdout("")
+        .stderr("");
+    assert!(
+        server.recorded_paths().is_empty(),
+        "blank input must not trigger any backend request"
+    );
+}
+
+#[test]
+fn argument_mode_prints_plain_when_stdout_is_not_a_tty() {
+    let server = MockServer::start(
+        MockResponse {
+            status: "200 OK",
+            retry_after: None,
+            body: r#"[[["ОтГугла","Hello",null,null,1]],null,"en"]"#,
+        },
+        MockResponse {
+            status: "500 Internal Server Error",
+            retry_after: None,
+            body: "{}",
+        },
+    );
+    // `assert_cmd` captures stdout through a pipe, so stdout is not a TTY.
+    let output = server
+        .command("Hello")
+        .assert()
+        .success()
+        .stdout("ОтГугла\n")
+        .get_output()
+        .clone();
+    assert!(!output.stdout.contains(&0x1b));
 }
 
 #[test]
