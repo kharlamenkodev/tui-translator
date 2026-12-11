@@ -82,8 +82,7 @@ run = "cargo nextest run --workspace --all-features --locked --no-tests=fail --r
 
 [tasks."test:integration"]
 description = "Run public-interface integration tests"
-# Integration tests arrive in ticket 02; allow an empty suite on the scaffold.
-run = "cargo nextest run --workspace --all-features --locked --no-tests=pass --retries 0 --flaky-result fail -E 'kind(test)'"
+run = "cargo nextest run --workspace --all-features --locked --no-tests=fail --retries 0 --flaky-result fail -E 'kind(test)'"
 
 [tasks."test:doc"]
 description = "Run doctests separately; nextest does not run them"
