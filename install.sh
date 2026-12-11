@@ -8,25 +8,18 @@ owner="kharlamenkodev"
 repo="tui-translator"
 install_dir="${TRAN_INSTALL_DIR:-$HOME/.local/bin}"
 
-case "$(uname -s)" in
-Linux) os="linux" ;;
-Darwin) os="darwin" ;;
+case "$(uname -s)/$(uname -m)" in
+Linux/x86_64 | Linux/amd64) asset="tran-linux-x86_64" ;;
+Darwin/arm64 | Darwin/aarch64) asset="tran-darwin-arm64" ;;
+Darwin/x86_64 | Darwin/amd64)
+  echo "tran-install: Intel Macs are not supported (Apple Silicon only)" >&2
+  exit 1
+  ;;
 *)
-  echo "tran-install: unsupported OS '$(uname -s)' (supported: Linux, macOS)" >&2
+  echo "tran-install: unsupported platform '$(uname -s)/$(uname -m)'" >&2
   exit 1
   ;;
 esac
-
-case "$(uname -m)" in
-x86_64 | amd64) arch="x86_64" ;;
-arm64 | aarch64) arch="arm64" ;;
-*)
-  echo "tran-install: unsupported architecture '$(uname -m)'" >&2
-  exit 1
-  ;;
-esac
-
-asset="tran-${os}-${arch}"
 
 tag="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$owner/$repo/releases/latest" 2>/dev/null || true)"
 tag="${tag#*releases/tag/}"

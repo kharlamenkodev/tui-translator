@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/kharlamenkodev/tui-translator/main/
 ```
 
 Downloads the latest prebuilt binary for your OS/architecture (Linux x86_64 static;
-macOS arm64/x86_64), verifies its SHA-256 against the published `SHA256SUMS`, and
+macOS Apple Silicon), verifies its SHA-256 against the published `SHA256SUMS`, and
 installs it to `~/.local/bin` (override with `TRAN_INSTALL_DIR=/custom/path`). No Rust
 toolchain required.
 
