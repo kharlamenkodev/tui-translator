@@ -3,7 +3,7 @@
 use async_trait::async_trait;
 
 use crate::lang::Lang;
-use crate::model::{TranslateError, Translation, Translator};
+use crate::model::{TranslateError, Translation, Translator, ensure_success};
 
 /// Default endpoint used by `translate-shell` and other unofficial clients.
 const DEFAULT_BASE_URL: &str = "https://translate.googleapis.com/translate_a/single";
@@ -55,8 +55,8 @@ impl Translator for Google {
                 ("q", text),
             ])
             .send()
-            .await?
-            .error_for_status()?;
+            .await?;
+        ensure_success(&resp)?;
         parse_google(&resp.json::<serde_json::Value>().await?)
     }
 }
