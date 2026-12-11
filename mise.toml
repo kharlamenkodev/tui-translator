@@ -56,6 +56,10 @@ run = "cargo doc --workspace --all-features --no-deps --locked"
 description = "Build a static x86_64 Linux musl release binary"
 run = "cargo build --release --target x86_64-unknown-linux-musl --locked"
 
+[tasks.install]
+description = "Install the tran binary into ~/.cargo/bin (release build)"
+run = "cargo install --path . --locked"
+
 [tasks."lint:workflows"]
 description = "Lint GitHub Actions workflows"
 run = "actionlint .github/workflows/ci.yml"

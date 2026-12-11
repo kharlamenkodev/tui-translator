@@ -9,6 +9,30 @@ backends behind a swappable `Translator` trait so offline backends can be added 
 > **Status:** v0.1 — all seven tickets complete (one-shot + REPL + fallback chain +
 > polished rendering + direction toggle + copy + stdin/release build).
 
+## Installation
+
+**From source (any platform with Rust 1.94+):**
+
+```sh
+cargo install --git https://github.com/kharlamenkodev/tui-translator
+```
+
+This installs the `tran` binary into `~/.cargo/bin`.
+
+**Prebuilt static binary (Linux x86_64, no Rust required at runtime):**
+
+```sh
+git clone https://github.com/kharlamenkodev/tui-translator && cd tui-translator
+mise install --locked
+rustup target add x86_64-unknown-linux-musl
+mise run build:release
+install -m 755 target/x86_64-unknown-linux-musl/release/tran ~/.local/bin/tran
+```
+
+The result is a single static binary with no runtime dependencies (`ldd` reports
+"not a dynamic executable"). Inside an existing checkout, `mise run install` builds
+and installs via `cargo install --path .`.
+
 ## Prerequisites
 
 - [`mise`](https://mise.jdx.dev/) (2026.11.8 or newer)
