@@ -18,10 +18,6 @@ allow = [
 ]
 unused-allowed-license = "allow"
 
-[licenses.private]
-# The project has not chosen a distribution license; do not invent one.
-ignore = true
-
 [bans]
 # base64 0.22 (reqwest) vs 0.23 (hyper-util), windows-sys 0.52 (ring) vs
 # 0.61 (tokio/quinn), syn 2 (strum/derive_more via ratatui) vs 3 (serde/darling),
