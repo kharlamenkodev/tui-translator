@@ -12,7 +12,7 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::lang::{Direction, Lang};
 use crate::model::Translation;
-use crate::repl::{App, AppState};
+use crate::repl::{App, AppState, CopyNotice};
 
 // Mockup 4 palette (GitHub-dark inspired, from `.scratch/tui-translator/mockups/mockups.html`).
 const CHIP_BG: Color = Color::Rgb(0x1f, 0x6f, 0xeb);
@@ -27,8 +27,10 @@ const ERROR_FG: Color = Color::Rgb(0xff, 0x7b, 0x72);
 
 /// Display-column width reserved for the target language tag before the primary text.
 const TARGET_TAG_WIDTH: usize = 9;
-/// Static copy hint (ticket 06 binds the real copy key and updates this text).
-const COPY_HINT: &str = "Copy (Ctrl+C)";
+/// Static copy hint naming the REPL's copy shortcut (`Ctrl+Y`).
+const COPY_HINT: &str = "Copy (Ctrl+Y)";
+/// One-shot copy hint naming the CLI flag instead of the REPL shortcut.
+const ONE_SHOT_COPY_HINT: &str = "Copy (--copy)";
 
 /// Renders a translation as plain UTF-8 text: primary first, then alternatives.
 ///
@@ -54,8 +56,8 @@ pub fn render_colored(
         language_tag(dir.from),
         source_line(source),
         target_line(dir.to, &t.primary, primary_style(&t.primary)),
-        alternatives_line(&t.alternatives),
-        status_line(t.served_by, latency),
+        alternatives_line(&t.alternatives, Some(ONE_SHOT_COPY_HINT)),
+        status_line(t.served_by, latency, None),
     ]
     .iter()
     .map(line_to_ansi)
@@ -118,14 +120,21 @@ pub fn render(frame: &mut Frame<'_>, app: &App) {
         AppState::Done(translation) => translation.alternatives.as_slice(),
         _ => &[],
     };
-    frame.render_widget(Paragraph::new(alternatives_line(alternatives)), alts_area);
+    frame.render_widget(
+        Paragraph::new(alternatives_line(alternatives, Some(COPY_HINT))),
+        alts_area,
+    );
 
     let served_by = match &app.state {
         AppState::Done(translation) => translation.served_by,
         _ => app.backend.name(),
     };
     frame.render_widget(
-        Paragraph::new(status_line(served_by, app.latency)),
+        Paragraph::new(status_line(
+            served_by,
+            app.latency,
+            app.copy_notice.as_ref(),
+        )),
         status_area,
     );
 
@@ -186,9 +195,12 @@ fn target_line(lang: Lang, text: &str, style: Style) -> Line<'static> {
     ])
 }
 
-fn alternatives_line(alternatives: &[String]) -> Line<'static> {
+fn alternatives_line(alternatives: &[String], copy_hint: Option<&str>) -> Line<'static> {
     if alternatives.is_empty() {
-        return Line::from(Span::styled(COPY_HINT, Style::default().fg(MUTED)));
+        return match copy_hint {
+            Some(hint) => Line::from(Span::styled(hint.to_owned(), Style::default().fg(MUTED))),
+            None => Line::default(),
+        };
     }
     let mut spans = vec![Span::styled(
         "Alternatives: ",
@@ -200,19 +212,38 @@ fn alternatives_line(alternatives: &[String]) -> Line<'static> {
         }
         spans.push(Span::styled(alt.clone(), Style::default().fg(ACCENT)));
     }
-    spans.push(Span::styled(
-        format!("    {COPY_HINT}"),
-        Style::default().fg(MUTED),
-    ));
+    if let Some(hint) = copy_hint {
+        spans.push(Span::styled(
+            format!("    {hint}"),
+            Style::default().fg(MUTED),
+        ));
+    }
     Line::from(spans)
 }
 
-fn status_line(served_by: &str, latency: Option<Duration>) -> Line<'static> {
+fn status_line(
+    served_by: &str,
+    latency: Option<Duration>,
+    notice: Option<&CopyNotice>,
+) -> Line<'static> {
     let text = match latency {
         Some(elapsed) => format!("● online · {served_by} · {}ms", elapsed.as_millis()),
         None => format!("● online · {served_by}"),
     };
-    Line::from(Span::styled(text, Style::default().fg(STATUS_FG)))
+    let mut spans = vec![Span::styled(text, Style::default().fg(STATUS_FG))];
+    match notice {
+        Some(CopyNotice::Copied) => {
+            spans.push(Span::styled(" · Copied!", Style::default().fg(STATUS_FG)));
+        }
+        Some(CopyNotice::Unavailable(reason)) => {
+            spans.push(Span::styled(
+                format!(" · Copy failed: {reason}"),
+                Style::default().fg(ERROR_FG),
+            ));
+        }
+        None => {}
+    }
+    Line::from(spans)
 }
 
 fn line_to_ansi(line: &Line<'_>) -> String {
@@ -363,7 +394,7 @@ mod tests {
                 "",
                 "Russian  Как дела?",
                 "",
-                "Alternatives: Как поживаешь? · Как ты?    Copy (Ctrl+C)",
+                "Alternatives: Как поживаешь? · Как ты?    Copy (Ctrl+Y)",
                 "● online · Google · 45ms",
             ]
         );
@@ -385,9 +416,36 @@ mod tests {
                 "",
                 "English  How are you?",
                 "",
-                "Alternatives: How are you doing? · How do you do?    Copy (Ctrl+C)",
+                "Alternatives: How are you doing? · How do you do?    Copy (Ctrl+Y)",
                 "● online · Google · 45ms",
             ]
+        );
+    }
+
+    #[test]
+    fn status_line_shows_copy_feedback_and_yank_hint() {
+        let mut app = App::new(stub_backend());
+        app.handle_key(KeyEvent::new(KeyCode::Char('H'), KeyModifiers::NONE));
+        app.handle_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        app.apply_result(Ok(sample_translation("Привет", &[])));
+        app.copy_notice = Some(CopyNotice::Copied);
+
+        let terminal_backend = TestBackend::new(72, 9);
+        let mut terminal = Terminal::new(terminal_backend).expect("test terminal");
+        terminal
+            .draw(|frame| render(frame, &app))
+            .expect("draw with copy feedback");
+        let lines = buffer_lines(terminal.backend());
+        assert_eq!(lines[7], "Copy (Ctrl+Y)");
+        assert_eq!(lines[8], "● online · Google · Copied!");
+
+        app.copy_notice = Some(CopyNotice::Unavailable("no display".to_owned()));
+        terminal
+            .draw(|frame| render(frame, &app))
+            .expect("draw with copy failure");
+        assert_eq!(
+            buffer_lines(terminal.backend())[8],
+            "● online · Google · Copy failed: no display"
         );
     }
 
@@ -436,6 +494,8 @@ mod tests {
         assert!(cyrillic_primary.contains("\x1b[38;2;230;237;243mHow are you?\x1b[0m"));
         assert!(cyrillic_primary.contains("\x1b[1m\x1b[38;2;165;214;255mКак дела?\x1b[0m"));
         assert!(cyrillic_primary.contains("● online · Google · 12ms"));
+        assert!(cyrillic_primary.contains("Copy (--copy)"));
+        assert!(!cyrillic_primary.contains("Copy (Ctrl+Y)"));
 
         let latin_primary = render_colored(
             "Как дела?",

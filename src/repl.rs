@@ -11,7 +11,7 @@ use futures_util::StreamExt;
 use ratatui::Frame;
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
-use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
+use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use ratatui::crossterm::execute;
 use ratatui::crossterm::terminal::{
     EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
@@ -21,6 +21,9 @@ use ratatui::widgets::Block;
 use ratatui_textarea::TextArea;
 use tokio::sync::mpsc;
 
+#[cfg(test)]
+use crate::clipboard::ClipboardFn;
+use crate::clipboard::{ClipboardError, SystemClipboard};
 use crate::lang::{Direction, Lang, default_direction};
 use crate::model::{DynTranslator, TranslateError, Translation};
 use crate::render::{render, script_style};
@@ -54,6 +57,22 @@ pub enum AppAction {
     Quit,
 }
 
+/// Outcome of the most recent copy attempt, shown in the status line.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CopyNotice {
+    /// The primary translation was copied to the clipboard.
+    Copied,
+    /// The clipboard could not be reached (e.g. no display server).
+    Unavailable(String),
+}
+
+/// Clipboard writer used by the REPL: a persistent OS handle or a test stub.
+enum ClipboardSource {
+    System(SystemClipboard),
+    #[cfg(test)]
+    Injected(ClipboardFn),
+}
+
 /// Interactive REPL state: input buffer, active direction, status, and backend.
 pub struct App {
     /// Single-line text input widget.
@@ -64,12 +83,25 @@ pub struct App {
     pub state: AppState,
     /// Round-trip latency of the most recent translation request, if any.
     pub latency: Option<Duration>,
+    /// Feedback from the most recent Ctrl+Y copy attempt, if any.
+    pub copy_notice: Option<CopyNotice>,
     pub(crate) backend: DynTranslator,
+    clipboard: ClipboardSource,
 }
 
 impl App {
-    /// Creates an idle REPL backed by `backend`.
+    /// Creates an idle REPL backed by `backend` using the system clipboard.
     pub fn new(backend: DynTranslator) -> Self {
+        Self::base(backend, ClipboardSource::System(SystemClipboard::new()))
+    }
+
+    /// Creates an idle REPL with an injected clipboard operation (test seam).
+    #[cfg(test)]
+    pub(crate) fn with_clipboard(backend: DynTranslator, clipboard: ClipboardFn) -> Self {
+        Self::base(backend, ClipboardSource::Injected(clipboard))
+    }
+
+    fn base(backend: DynTranslator, clipboard: ClipboardSource) -> Self {
         let mut input = TextArea::default();
         input.set_block(Block::default());
         input.set_cursor_line_style(Style::default());
@@ -82,7 +114,9 @@ impl App {
             },
             state: AppState::Idle,
             latency: None,
+            copy_notice: None,
             backend,
+            clipboard,
         }
     }
 
@@ -91,20 +125,55 @@ impl App {
         self.input.lines().join("\n")
     }
 
-    /// Handles Enter: ignores blank input, otherwise updates the direction and
-    /// transitions to [`AppState::Translating`], returning the direction to use.
+    /// Handles Enter: auto-detects the direction from the input script and
+    /// submits toward the other language (no-op for blank input).
     pub fn submit(&mut self) -> Option<Direction> {
+        let direction = default_direction(&self.input_text());
+        self.submit_toward(direction)
+    }
+
+    /// Submits the current text toward an explicit `direction`, preserving it
+    /// instead of re-running script auto-detection (used by the Tab toggle).
+    fn submit_toward(&mut self, direction: Direction) -> Option<Direction> {
         let text = self.input_text();
         let text = text.trim();
         if text.is_empty() {
             return None;
         }
-        let direction = default_direction(text);
         self.input.set_style(script_style(text));
         self.direction = direction;
         self.state = AppState::Translating;
         self.latency = None;
+        self.copy_notice = None;
         Some(direction)
+    }
+
+    /// Flips the active direction and re-submits the current text toward it.
+    fn toggle(&mut self) -> AppAction {
+        let flipped = self.direction.flipped();
+        match self.submit_toward(flipped) {
+            Some(direction) => AppAction::Submit(direction),
+            None => {
+                self.direction = flipped;
+                AppAction::Continue
+            }
+        }
+    }
+
+    /// Copies the current primary translation via the active clipboard handle.
+    fn copy_primary(&mut self) -> AppAction {
+        if let AppState::Done(translation) = &self.state {
+            let result = match &mut self.clipboard {
+                ClipboardSource::System(cb) => cb.copy(&translation.primary),
+                #[cfg(test)]
+                ClipboardSource::Injected(copy) => copy(&translation.primary),
+            };
+            self.copy_notice = Some(match result {
+                Ok(()) => CopyNotice::Copied,
+                Err(ClipboardError::Unavailable(reason)) => CopyNotice::Unavailable(reason),
+            });
+        }
+        AppAction::Continue
     }
 
     /// Applies the outcome of a completed translation request to the state.
@@ -115,13 +184,19 @@ impl App {
         };
     }
 
-    /// Intercepts quit keys (Esc, Ctrl+C, `q`) and Enter, forwarding all other
-    /// keys to the text input widget.
+    /// Intercepts quit keys (Esc, Ctrl+C), copy (Ctrl+Y), direction toggle
+    /// (Tab), and Enter, forwarding all other keys to the text input widget.
     pub fn handle_key(&mut self, key: KeyEvent) -> AppAction {
+        if key.kind != KeyEventKind::Press {
+            return AppAction::Continue;
+        }
         match key.code {
             KeyCode::Esc => AppAction::Quit,
             KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => AppAction::Quit,
-            KeyCode::Char('q') => AppAction::Quit,
+            KeyCode::Char('y') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.copy_primary()
+            }
+            KeyCode::Tab => self.toggle(),
             KeyCode::Enter => match self.submit() {
                 Some(direction) => AppAction::Submit(direction),
                 None => AppAction::Continue,
@@ -335,12 +410,160 @@ mod tests {
         for quit in [
             key(KeyCode::Esc),
             KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL),
-            key(KeyCode::Char('q')),
         ] {
             assert_eq!(app.handle_key(quit), AppAction::Quit);
         }
-        // Plain characters other than the quit key are forwarded to the input.
-        assert_eq!(app.handle_key(key(KeyCode::Char('a'))), AppAction::Continue);
-        assert_eq!(app.input_text(), "a");
+        assert_eq!(app.input_text(), "");
+
+        // Plain `q` and `y` are ordinary input characters, never quit/copy.
+        let mut app = App::new(Arc::new(FakeTranslator::default()));
+        for ch in "question".chars() {
+            assert_eq!(app.handle_key(key(KeyCode::Char(ch))), AppAction::Continue);
+        }
+        assert_eq!(app.input_text(), "question");
+        assert_eq!(app.state, AppState::Idle);
+        assert_eq!(app.copy_notice, None);
+    }
+
+    #[test]
+    fn non_press_key_events_are_ignored() {
+        let backend = Arc::new(FakeTranslator::default());
+        let copied = Arc::new(Mutex::new(Vec::new()));
+        let sink = Arc::clone(&copied);
+        let mut app = App::with_clipboard(
+            backend,
+            Arc::new(move |text| {
+                sink.lock().expect("copied lock").push(text.to_owned());
+                Ok(())
+            }),
+        );
+        app.state = AppState::Done(sample_translation());
+
+        for code in [
+            KeyCode::Esc,
+            KeyCode::Char('c'),
+            KeyCode::Char('y'),
+            KeyCode::Enter,
+        ] {
+            let release =
+                KeyEvent::new_with_kind(code, KeyModifiers::CONTROL, KeyEventKind::Release);
+            assert_eq!(app.handle_key(release), AppAction::Continue);
+        }
+        assert!(copied.lock().expect("copied lock").is_empty());
+        assert_eq!(app.copy_notice, None);
+        assert_eq!(app.state, AppState::Done(sample_translation()));
+    }
+
+    #[test]
+    fn tab_flips_the_direction() {
+        let backend = Arc::new(FakeTranslator::default());
+        let mut app = App::new(backend);
+        let en_ru = Direction {
+            from: Lang::En,
+            to: Lang::Ru,
+        };
+        let ru_en = Direction {
+            from: Lang::Ru,
+            to: Lang::En,
+        };
+        assert_eq!(app.direction, en_ru);
+
+        // Toggling with empty input updates the visible chip without submitting.
+        assert_eq!(app.handle_key(key(KeyCode::Tab)), AppAction::Continue);
+        assert_eq!(app.direction, ru_en);
+        assert_eq!(app.state, AppState::Idle);
+
+        app.input.insert_str("Привет");
+        assert_eq!(app.handle_key(key(KeyCode::Tab)), AppAction::Submit(en_ru));
+        assert_eq!(app.direction, en_ru);
+        assert_eq!(app.handle_key(key(KeyCode::Tab)), AppAction::Submit(ru_en));
+        assert_eq!(app.direction, ru_en);
+    }
+
+    #[tokio::test]
+    async fn tab_resubmits_toward_the_flipped_direction() {
+        let backend = Arc::new(FakeTranslator::default());
+        let mut app = App::new(backend.clone());
+        app.input.insert_str("Hello");
+
+        let AppAction::Submit(initial) = app.handle_key(key(KeyCode::Enter)) else {
+            panic!("Enter with text should submit");
+        };
+        let result = backend
+            .translate(&app.input_text(), initial.from, initial.to)
+            .await;
+        app.apply_result(result);
+
+        let flipped = Direction {
+            from: Lang::Ru,
+            to: Lang::En,
+        };
+        assert_eq!(
+            app.handle_key(key(KeyCode::Tab)),
+            AppAction::Submit(flipped)
+        );
+        assert_eq!(app.direction, flipped);
+        assert_eq!(app.state, AppState::Translating);
+        assert_eq!(app.input_text(), "Hello");
+
+        let result = backend
+            .translate(&app.input_text(), app.direction.from, app.direction.to)
+            .await;
+        app.apply_result(result);
+        assert_eq!(
+            backend.calls.lock().expect("calls lock").as_slice(),
+            [
+                ("Hello".to_owned(), Lang::En, Lang::Ru),
+                ("Hello".to_owned(), Lang::Ru, Lang::En),
+            ]
+        );
+    }
+
+    #[test]
+    fn copy_sends_the_current_primary_to_the_clipboard_stub() {
+        let backend = Arc::new(FakeTranslator::default());
+        let copied = Arc::new(Mutex::new(Vec::new()));
+        let sink = Arc::clone(&copied);
+        let clipboard: ClipboardFn = Arc::new(move |text| {
+            sink.lock().expect("copied lock").push(text.to_owned());
+            Ok(())
+        });
+        let mut app = App::with_clipboard(backend, clipboard);
+        let ctrl_y = KeyEvent::new(KeyCode::Char('y'), KeyModifiers::CONTROL);
+
+        // Copying before a translation completes is a no-op.
+        assert_eq!(app.handle_key(ctrl_y), AppAction::Continue);
+        assert!(copied.lock().expect("copied lock").is_empty());
+
+        app.input.insert_str("Hello");
+        app.handle_key(key(KeyCode::Enter));
+        app.apply_result(Ok(sample_translation()));
+
+        // Plain `y` goes to the input buffer rather than the clipboard.
+        assert_eq!(app.handle_key(key(KeyCode::Char('y'))), AppAction::Continue);
+        assert_eq!(app.input_text(), "Helloy");
+        assert!(copied.lock().expect("copied lock").is_empty());
+        assert_eq!(app.copy_notice, None);
+
+        assert_eq!(app.handle_key(ctrl_y), AppAction::Continue);
+        assert_eq!(app.copy_notice, Some(CopyNotice::Copied));
+        assert_eq!(copied.lock().expect("copied lock").as_slice(), ["Привет"]);
+    }
+
+    #[test]
+    fn copy_failure_is_non_fatal_and_recorded_in_state() {
+        let backend = Arc::new(FakeTranslator::default());
+        let clipboard: ClipboardFn =
+            Arc::new(|_| Err(ClipboardError::Unavailable("no display".to_owned())));
+        let mut app = App::with_clipboard(backend, clipboard);
+        app.state = AppState::Done(sample_translation());
+
+        let ctrl_y = KeyEvent::new(KeyCode::Char('y'), KeyModifiers::CONTROL);
+        assert_eq!(app.handle_key(ctrl_y), AppAction::Continue);
+        assert_eq!(
+            app.copy_notice,
+            Some(CopyNotice::Unavailable("no display".to_owned()))
+        );
+        assert_eq!(app.state, AppState::Done(sample_translation()));
     }
 }

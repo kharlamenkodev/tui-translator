@@ -99,6 +99,8 @@ mod tests {
                 to: Lang::En
             }
         );
+        // Toggling twice returns to the original direction.
+        assert_eq!(dir.flipped().flipped(), dir);
     }
 
     #[test]
