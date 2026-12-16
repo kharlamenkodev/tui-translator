@@ -29,16 +29,16 @@ Every lockup is supplied in four treatments as an SVG master plus a PNG export:
 
 Choose the composition by surface:
 
-| Composition        | Directory                          | Use case                                                             |
-| ------------------ | ---------------------------------- | -------------------------------------------------------------------- |
-| Horizontal lockup  | [assets/lockups/](assets/lockups/) | Default README header, documentation, and social cards.              |
-| Stacked lockup     | [assets/stacked/](assets/stacked/) | Narrow or square layouts such as title pages and splash cards.       |
-| Dual Chevron symbol| [assets/symbol/](assets/symbol/)   | Compact navigation, avatars, and icons (minimum 24 px).              |
-| Wordmark           | [assets/wordmark/](assets/wordmark/)| Situations where the symbol is already present nearby.               |
-| Application icon   | [assets/icons/](assets/icons/)     | Symbol on a rounded Ink tile (`16`–`1024` px PNG + SVG).             |
-| Browser favicon    | [assets/icons/](assets/icons/)     | Dedicated small-size Ink tile: SVG, `16/32/48` px PNG, and ICO.      |
-| GitHub social preview | [assets/social/](assets/social/) | `1280×640` px Ink card with symbol, wordmark, and tagline. |
-| Clear-space diagram| [assets/reference/](assets/reference/) | Construction and `x`-unit spacing reference.                     |
+| Composition           | Directory                              | Use case                                                        |
+| --------------------- | -------------------------------------- | --------------------------------------------------------------- |
+| Horizontal lockup     | [assets/lockups/](assets/lockups/)     | Default README header, documentation, and social cards.         |
+| Stacked lockup        | [assets/stacked/](assets/stacked/)     | Narrow or square layouts such as title pages and splash cards.  |
+| Dual Chevron symbol   | [assets/symbol/](assets/symbol/)       | Compact navigation, avatars, and icons (minimum 24 px).         |
+| Wordmark              | [assets/wordmark/](assets/wordmark/)   | Situations where the symbol is already present nearby.          |
+| Application icon      | [assets/icons/](assets/icons/)         | Symbol on a rounded Ink tile (`16`–`1024` px PNG + SVG).        |
+| Browser favicon       | [assets/icons/](assets/icons/)         | Dedicated small-size Ink tile: SVG, `16/32/48` px PNG, and ICO. |
+| GitHub social preview | [assets/social/](assets/social/)       | `1280×640` px Ink card with symbol, wordmark, and tagline.      |
+| Clear-space diagram   | [assets/reference/](assets/reference/) | Construction and `x`-unit spacing reference.                    |
 
 Keep the treatment flat: do not add gradients, glows, drop shadows, or outlines, and do not
 introduce new accent colors. Preserve the two-chevron arrangement and the symbol's proportions;
@@ -64,14 +64,14 @@ outlined artwork created with the fonts.
 
 ## Terminal color roles
 
-| Token         | Hex       | Role                                                   |
-| ------------- | --------- | ------------------------------------------------------ |
-| Ink           | `#0D1117` | Primary dark surface; primary text on light surfaces.  |
-| Paper         | `#E6EDF3` | Primary light text on dark surfaces.                   |
-| Blue          | `#79C0FF` | Left chevron and brand accent on dark surfaces.        |
-| Blue (light)  | `#1F6FEB` | Left chevron and brand accent on light surfaces.       |
-| Green         | `#3FB950` | Right chevron and status accent on dark surfaces.      |
-| Green (light) | `#238636` | Right chevron and status accent on light surfaces.     |
+| Token         | Hex       | Role                                                  |
+| ------------- | --------- | ----------------------------------------------------- |
+| Ink           | `#0D1117` | Primary dark surface; primary text on light surfaces. |
+| Paper         | `#E6EDF3` | Primary light text on dark surfaces.                  |
+| Blue          | `#79C0FF` | Left chevron and brand accent on dark surfaces.       |
+| Blue (light)  | `#1F6FEB` | Left chevron and brand accent on light surfaces.      |
+| Green         | `#3FB950` | Right chevron and status accent on dark surfaces.     |
+| Green (light) | `#238636` | Right chevron and status accent on light surfaces.    |
 
 Measured sRGB contrast ratios are recorded in [color-tokens.json](color-tokens.json). The
 colored chevrons are non-text graphical elements and meet WCAG 2.1 SC 1.4.11 (3:1 non-text
@@ -86,11 +86,11 @@ lockup, and preserve the symbol-to-wordmark gap supplied in the horizontal SVG m
 
 Screen minimums:
 
-| Asset                     | Minimum screen size |
-| ------------------------- | ------------------- |
-| Standalone Dual Chevron   | `24` px             |
-| Horizontal logo           | `160` px wide       |
-| Browser favicon           | `16` px supplied export |
+| Asset                   | Minimum screen size     |
+| ----------------------- | ----------------------- |
+| Standalone Dual Chevron | `24` px                 |
+| Horizontal logo         | `160` px wide           |
+| Browser favicon         | `16` px supplied export |
 
 Use the dedicated favicon exports below the ordinary 24 px symbol minimum. At small sizes, judge
 the rendered pixels rather than the vector file: both chevrons must remain distinct. If
