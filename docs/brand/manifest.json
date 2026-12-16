@@ -1,0 +1,624 @@
+{
+  "collection": "docs/brand",
+  "brand": "tran",
+  "identity": "Dual Chevron Exchange",
+  "palette": "Terminal",
+  "version": "1.0",
+  "notes": [
+    "All SVGs use outlined paths (wordmark, from JetBrains Mono Bold) and geometric strokes (symbol); no installed font or external resource is required to render the SVG masters.",
+    "The wordmark 'tran' is stored as an outlined path so it renders identically everywhere.",
+    "PNG and ICO exports are derived artifacts rendered from the outlined SVG masters via @resvg/resvg-js at exact pixel dimensions.",
+    "The social preview and clear-space diagram are opaque; the app-icon/favicon containers are rounded tiles with transparent corners; symbol/wordmark/lockup/stacked exports retain transparent backgrounds.",
+    "tran is a TUI/CLI tool with no native tray or browser components, so no tray or browser artwork is produced."
+  ],
+  "files": [
+    {
+      "file": "assets/icons/tran-app-icon-1024.png",
+      "bytes": 23096,
+      "sha256": "2574bee3d35c645f1c5e3e1c4deb950af2e702b163dad27d43d182c5de9025ec",
+      "format": "png",
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-app-icon-128.png",
+      "bytes": 2409,
+      "sha256": "e7bccc65b4cd80f5bbcd595696d4640a08dc1eb519c412047166157e0f2b5f29",
+      "format": "png",
+      "size": [
+        128,
+        128
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-app-icon-16.png",
+      "bytes": 389,
+      "sha256": "989657ebaae16c7908061ecc1c3bfbd91404a07d83b46316fa914e3038359484",
+      "format": "png",
+      "size": [
+        16,
+        16
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-app-icon-24.png",
+      "bytes": 600,
+      "sha256": "812f9da6a16c7716f5b796bc62093d1b2b2dbde1ef51bf427a7076d2f3323205",
+      "format": "png",
+      "size": [
+        24,
+        24
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-app-icon-256.png",
+      "bytes": 4906,
+      "sha256": "ce0223c7919de59652404511ca66fab5ded1edc69ccf0bf673f78fd9d329aeef",
+      "format": "png",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-app-icon-32.png",
+      "bytes": 729,
+      "sha256": "10372ac12b2e5bbe4ae2d0dcd1070545b51b10e75fdf918f48e6edf63b3113ed",
+      "format": "png",
+      "size": [
+        32,
+        32
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-app-icon-48.png",
+      "bytes": 1125,
+      "sha256": "89968379fa3dc132daf739a3a192978612dcf8d12a9ffd939b2ee3a880489283",
+      "format": "png",
+      "size": [
+        48,
+        48
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-app-icon-512.png",
+      "bytes": 9384,
+      "sha256": "7f15bf109ea6c9f8957052800d51f30fe143bdaac6b419a43e4b24c721f12e36",
+      "format": "png",
+      "size": [
+        512,
+        512
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-app-icon-64.png",
+      "bytes": 1377,
+      "sha256": "71d2e8b0d0a243aa5c0821d21af57b6be4aa49755fa2b41a41a1ad17cec54ade",
+      "format": "png",
+      "size": [
+        64,
+        64
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-app-icon.svg",
+      "bytes": 526,
+      "sha256": "ad31566ab55a3f02933a16e32e0a02582c867bd8f4c3f7eefef9526bc6d14833",
+      "format": "svg",
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-favicon-16.png",
+      "bytes": 396,
+      "sha256": "666aa81a5f605ef71b2359405b377c9902bfb5c731586a4d43df6cc44213b21c",
+      "format": "png",
+      "size": [
+        16,
+        16
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-favicon-32.png",
+      "bytes": 810,
+      "sha256": "85879b880660baaf6541adab96445af67570165d23120cf628c029d97dc2bcc5",
+      "format": "png",
+      "size": [
+        32,
+        32
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-favicon-48.png",
+      "bytes": 1177,
+      "sha256": "db659aee6919c9bd7b4270094b3f59003dd0ff1f9d06732a0d19d5d62082f4f8",
+      "format": "png",
+      "size": [
+        48,
+        48
+      ],
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-favicon.ico",
+      "bytes": 2437,
+      "sha256": "95e4e45b2fb69a44bf2deb9b35b1a6bcf655b76260df1f36137e87d10e016d64",
+      "format": "ico",
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/icons/tran-favicon.svg",
+      "bytes": 524,
+      "sha256": "9583af1bfd186f412e9c083086f7966f84f104976e14abcc69203bd83aac4493",
+      "format": "svg",
+      "background": "transparent (rounded tile)"
+    },
+    {
+      "file": "assets/lockups/tran-logo-black-1074.png",
+      "bytes": 15160,
+      "sha256": "1eea6bd3afe59d3c7d8a9124d79e2e4bb4978dee7239874f13301ac85a302289",
+      "format": "png",
+      "size": [
+        1074,
+        313
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/lockups/tran-logo-black.svg",
+      "bytes": 1625,
+      "sha256": "d2781062833e966eb628bec24a002b375914a8e98b09ed0d5de3c68df394d3a1",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/lockups/tran-logo-dark-1074.png",
+      "bytes": 16509,
+      "sha256": "1f6128fe6559f7e454a1fb55c80d24af936e1667557dfba93e68c8c474bad251",
+      "format": "png",
+      "size": [
+        1074,
+        313
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/lockups/tran-logo-dark.svg",
+      "bytes": 1623,
+      "sha256": "0bc22efb13c603eb30a29f16daddbc11af156e5232bf0a14f0a2f513fe80dbfe",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/lockups/tran-logo-light-1074.png",
+      "bytes": 16300,
+      "sha256": "60c3368c1c59c63accea9bf21305bd0e101170a431030458ca226821120a6552",
+      "format": "png",
+      "size": [
+        1074,
+        313
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/lockups/tran-logo-light.svg",
+      "bytes": 1625,
+      "sha256": "dc41e3cd25c6ebc26a097e3ba62689a6b935f9f3ed76ab3ff188fb07c1272de1",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/lockups/tran-logo-white-1074.png",
+      "bytes": 19079,
+      "sha256": "0ba2725049bb11c01def08e1cf5590d19a2fd2530ad691330aaf1e380808740d",
+      "format": "png",
+      "size": [
+        1074,
+        313
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/lockups/tran-logo-white.svg",
+      "bytes": 1625,
+      "sha256": "c2366ab0afe79bbcc3f061f8d8f66d60733b4230b0b44bbb33e7752339c85375",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/reference/tran-clearspace-1040.png",
+      "bytes": 13178,
+      "sha256": "cac92f95623f8829ffa417f2a0aa26d74fb17fc3a05b9340a8553fa98f818af6",
+      "format": "png",
+      "size": [
+        1040,
+        640
+      ],
+      "background": "opaque"
+    },
+    {
+      "file": "assets/reference/tran-clearspace.svg",
+      "bytes": 982,
+      "sha256": "8ec9866fdfd4e39f047436400e9d97fb7216ad9b594921a08f008cf2b4e960db",
+      "format": "svg",
+      "background": "opaque"
+    },
+    {
+      "file": "assets/social/tran-github-social-1280.png",
+      "bytes": 22860,
+      "sha256": "38bf89c9868704807231526ebff4ce3072f214d43ef832f16c6d940bbb74f98e",
+      "format": "png",
+      "size": [
+        1280,
+        640
+      ],
+      "background": "opaque"
+    },
+    {
+      "file": "assets/social/tran-github-social.svg",
+      "bytes": 1899,
+      "sha256": "3e81daa16323e2ec661b90204b1cc2755934d43a6a1eb5a3d87b3126a3406ce5",
+      "format": "svg",
+      "background": "opaque"
+    },
+    {
+      "file": "assets/stacked/tran-stacked-black-800.png",
+      "bytes": 23847,
+      "sha256": "40fb99ac2c3e859d33f420a0ee856338cd54a6c44e9e05d56fbdcacf7771d482",
+      "format": "png",
+      "size": [
+        800,
+        950
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/stacked/tran-stacked-black.svg",
+      "bytes": 1586,
+      "sha256": "33eaa00d7a61a63469a4d5d717ece78c95b920a06108b699d207eb9dc3316539",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/stacked/tran-stacked-dark-800.png",
+      "bytes": 25794,
+      "sha256": "77f4e0e4945d2507f9c0410ec7fd9943dd4b42cd24b597f718a75d3ed1d8b54b",
+      "format": "png",
+      "size": [
+        800,
+        950
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/stacked/tran-stacked-dark.svg",
+      "bytes": 1584,
+      "sha256": "6ee2079d1d2fe2363323351dd254b39abbd5ef4abc473b4d2ec7cb541a9db1af",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/stacked/tran-stacked-light-800.png",
+      "bytes": 25771,
+      "sha256": "8251119d12abb070cf110480668eb401da5a168a58a313efbe6c8622c31da29c",
+      "format": "png",
+      "size": [
+        800,
+        950
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/stacked/tran-stacked-light.svg",
+      "bytes": 1586,
+      "sha256": "cf1fd659d5228f53554baae99d729377b71465a2fff2e161fb4ae579acc1d259",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/stacked/tran-stacked-white-800.png",
+      "bytes": 29449,
+      "sha256": "d6dc50cf6b4d8624398687fa4aab49ab0674866392a0aea106b54f4a249a39d9",
+      "format": "png",
+      "size": [
+        800,
+        950
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/stacked/tran-stacked-white.svg",
+      "bytes": 1586,
+      "sha256": "c0a642d70386aa73ed938dea5a50c18e39b44cf596f0f6daf525f5da88085294",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-black-128.png",
+      "bytes": 2146,
+      "sha256": "2ae1c18ac6c8e8db225ec6a9db4a4faf4178e50874e1be8f20f8930049bc4a5e",
+      "format": "png",
+      "size": [
+        128,
+        128
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-black-16.png",
+      "bytes": 292,
+      "sha256": "58ee69e6222438d18fca6ae7d6469e8cb490eb9c60d144524dfe13a2b388fee3",
+      "format": "png",
+      "size": [
+        16,
+        16
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-black-24.png",
+      "bytes": 423,
+      "sha256": "a11b1526269557bce09905fb1eded38d4134e24a49ca897b1101c85349c37b09",
+      "format": "png",
+      "size": [
+        24,
+        24
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-black-256.png",
+      "bytes": 4403,
+      "sha256": "fb410ab537ac358eb75a632e1cb5aca7989c7183e14c371a958dd87708d847a2",
+      "format": "png",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-black-32.png",
+      "bytes": 534,
+      "sha256": "00de94d2f5740b81e9c81381fd57928287469b951cf0f974692f1c65ace8c142",
+      "format": "png",
+      "size": [
+        32,
+        32
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-black-48.png",
+      "bytes": 805,
+      "sha256": "6d29d952d1e80c1e17502f0add5e33552415b46791931aca8b6d1319be94e618",
+      "format": "png",
+      "size": [
+        48,
+        48
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-black-512.png",
+      "bytes": 9954,
+      "sha256": "3240eb40d054c9aa0d45c0c3c879aed0ea227294ca5e4384a3ea9de6facf5f96",
+      "format": "png",
+      "size": [
+        512,
+        512
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-black-64.png",
+      "bytes": 1061,
+      "sha256": "a78a59e3d23dc5076ef4a618bae84ac40e236d10b506a5470c51a7a7e0ed6722",
+      "format": "png",
+      "size": [
+        64,
+        64
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-black.svg",
+      "bytes": 447,
+      "sha256": "d4c9aa1b5aaab215d15c6eca22494ae33a20bf599e01746a83bde2b90b24e3c7",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-dark-512.png",
+      "bytes": 11291,
+      "sha256": "38e912f872ac07ecb22d84d47679959bbf578e24284cca8494ab45612e333db7",
+      "format": "png",
+      "size": [
+        512,
+        512
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-dark.svg",
+      "bytes": 445,
+      "sha256": "e3d717512f57820668cf5cc02a9149ca258a2eed530aea7dc9162c61331fe92a",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-light-512.png",
+      "bytes": 10470,
+      "sha256": "25e082a6a99c22fd76aa667cb13981bf160ac3d202d9751260cc6c6587c2a1d5",
+      "format": "png",
+      "size": [
+        512,
+        512
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-light.svg",
+      "bytes": 447,
+      "sha256": "bb93ba350205b93e12f3d9a784c95491d5d0b6cb645c76e35aaa5b1f4f98919a",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-white-512.png",
+      "bytes": 12045,
+      "sha256": "c7723c8e8040eced1659426b9f1ff4cf29dc68cfe67c793df6e38110471a29ea",
+      "format": "png",
+      "size": [
+        512,
+        512
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/symbol/tran-symbol-white.svg",
+      "bytes": 447,
+      "sha256": "9e40a00c928c266d5e949e3d0d26e2b71a41cb71398308a00b6e598be43aaf86",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/wordmark/tran-wordmark-black-768.png",
+      "bytes": 10047,
+      "sha256": "d2f93be94587efc00cfdec8f40c63209bf894504f5af8850b53f577621ff1e53",
+      "format": "png",
+      "size": [
+        768,
+        251
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/wordmark/tran-wordmark-black.svg",
+      "bytes": 1257,
+      "sha256": "d9101c4aa95d93944c5fe5627ed130562353148330d159f2d85309ef1d9591fb",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/wordmark/tran-wordmark-dark-768.png",
+      "bytes": 11037,
+      "sha256": "fa84ba89a2926ff2e1b123e4831d50f68fead63526d9122813299349d3aac500",
+      "format": "png",
+      "size": [
+        768,
+        251
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/wordmark/tran-wordmark-dark.svg",
+      "bytes": 1255,
+      "sha256": "9cc15562585b24c02e88b88873614b1b3b682e0f70675bda291e72fd2c21d0dd",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/wordmark/tran-wordmark-light-768.png",
+      "bytes": 11329,
+      "sha256": "91763165951dc08d17ce5f4cba01d279dba8b17647dd3dfb0a6d171be354b788",
+      "format": "png",
+      "size": [
+        768,
+        251
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/wordmark/tran-wordmark-light.svg",
+      "bytes": 1257,
+      "sha256": "22c0db2fc1ac262101f76568da179d4b3f62286d00c1c11f2654002f6dd6d45c",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "assets/wordmark/tran-wordmark-white-768.png",
+      "bytes": 13059,
+      "sha256": "ce022cd2d120bc700c9a93bf185b828a73b0235dd20b097ce9e135e16c5fdd74",
+      "format": "png",
+      "size": [
+        768,
+        251
+      ],
+      "background": "transparent"
+    },
+    {
+      "file": "assets/wordmark/tran-wordmark-white.svg",
+      "bytes": 1257,
+      "sha256": "e7462de71961179b1654b62184f6d36fde997d0d2cd8573a2d2a8697e33f3221",
+      "format": "svg",
+      "background": "transparent"
+    },
+    {
+      "file": "color-tokens.json",
+      "bytes": 2306,
+      "sha256": "323f2463628a618a308a104a6d6f39dbf943a0010ab8961c9d886f69615cdd57",
+      "format": "json"
+    },
+    {
+      "file": "fonts/JetBrainsMono-Bold.ttf",
+      "bytes": 274096,
+      "sha256": "d22c4f3821d725eb01210d278d95dfcfcaadc34699a06658d47c8a5cc5830ada",
+      "format": "ttf"
+    },
+    {
+      "file": "fonts/JetBrainsMono-ExtraBold.ttf",
+      "bytes": 275876,
+      "sha256": "ee43f7507a07ed15c4bf6211d5cc78fa0bacca58e7afbc170f4b1e38a5d0cde4",
+      "format": "ttf"
+    },
+    {
+      "file": "fonts/JetBrainsMono-Medium.ttf",
+      "bytes": 270316,
+      "sha256": "d16e6dc99672734698d629705f617c79f6eb6040f5113efe3a145204dc988109",
+      "format": "ttf"
+    },
+    {
+      "file": "fonts/JetBrainsMono-OFL.txt",
+      "bytes": 4399,
+      "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697",
+      "format": "license-notice"
+    },
+    {
+      "file": "fonts/JetBrainsMono-Regular.ttf",
+      "bytes": 270224,
+      "sha256": "e6fd0d7e91550b3ed2b735d4312474362c4716edc4fc0577a0f61ed782d5aed1",
+      "format": "ttf"
+    },
+    {
+      "file": "github-metadata.md",
+      "bytes": 1672,
+      "sha256": "8406cf6c9526166d422621e6d326fce24968f0aec440cde0c947753230d9a67c",
+      "format": "markdown"
+    },
+    {
+      "file": "manifest.json",
+      "bytes": 20015,
+      "sha256": "7f0926483be494a7f6e190f19788926ddd6bd26f6439fd45ee7a840a56307c45",
+      "format": "json"
+    },
+    {
+      "file": "README.md",
+      "bytes": 7291,
+      "sha256": "53fd2f2b08a140779ee79413a8c8ff270fe864bb9af12d5ec2761c5d58943881",
+      "format": "markdown"
+    }
+  ]
+}

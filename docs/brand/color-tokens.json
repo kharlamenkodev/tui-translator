@@ -1,0 +1,69 @@
+{
+  "brand": "tran",
+  "identity": "Dual Chevron Exchange",
+  "palette": "Terminal",
+  "version": "1.0",
+  "colors": {
+    "ink": {
+      "hex": "#0D1117",
+      "role": "Primary dark surface (terminal background); primary text on light surfaces"
+    },
+    "paper": {
+      "hex": "#E6EDF3",
+      "role": "Primary light text on dark surfaces (terminal foreground)"
+    },
+    "blue_dark": {
+      "hex": "#79C0FF",
+      "role": "Left chevron and brand accent on dark surfaces"
+    },
+    "blue_light": {
+      "hex": "#1F6FEB",
+      "role": "Left chevron and brand accent on light surfaces"
+    },
+    "green_dark": {
+      "hex": "#3FB950",
+      "role": "Right chevron and status accent on dark surfaces"
+    },
+    "green_light": {
+      "hex": "#238636",
+      "role": "Right chevron and status accent on light surfaces"
+    },
+    "mono_black": {
+      "hex": "#000000",
+      "role": "Single-color reproduction on light surfaces"
+    },
+    "mono_white": {
+      "hex": "#FFFFFF",
+      "role": "Single-color reproduction on dark or photographic surfaces"
+    }
+  },
+  "contrast_ratios": {
+    "paper_on_ink": 16.02,
+    "blue_dark_on_ink": 9.73,
+    "green_dark_on_ink": 7.45,
+    "blue_light_on_white": 4.63,
+    "green_light_on_white": 4.63,
+    "blue_light_on_paper": 3.92,
+    "green_light_on_paper": 3.92,
+    "note": "The colored chevrons are non-text graphical elements and meet WCAG 2.1 SC 1.4.11 (3:1 non-text contrast) on both surfaces. Wordmark text is ink (#0D1117) on light and paper (#E6EDF3) on dark, both well above 4.5:1."
+  },
+  "typography": {
+    "wordmark": "JetBrains Mono Bold (weight 700), outlined paths",
+    "tagline": "JetBrains Mono Medium (weight 500)",
+    "interface": "system-ui, sans-serif",
+    "terminal": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  },
+  "geometry": {
+    "symbol_field_units": 100,
+    "clear_space_x_units": 12,
+    "symbol_stroke_units": 13,
+    "wordmark_ascender_units": 60,
+    "lockup_gap": "Supplied in horizontal SVG master; do not alter"
+  },
+  "minimum_screen_sizes_px": {
+    "standalone_symbol": 24,
+    "horizontal_logo_width": 160,
+    "favicon": 16
+  },
+  "status": "Canonical tran brand masters. tran is a TUI/CLI tool with no native tray or browser components, so no tray or browser artwork is produced."
+}

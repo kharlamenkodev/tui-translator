@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" role="img" aria-label="tran clear-space diagram"><title>tran clear-space diagram</title>
+<rect width="520" height="320" fill="#E6EDF3"/>
+<rect x="160.8" y="60.8" width="198.4" height="198.4" fill="none" stroke="#30363D" stroke-dasharray="6 5"/>
+<rect x="180" y="80" width="160" height="160" fill="none" stroke="#8B949E" stroke-width="1"/>
+<g transform="translate(180 80) scale(1.6)"><path d="M40 22 L16 50 L40 78" fill="none" stroke="#1F6FEB" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 22 L84 50 L60 78" fill="none" stroke="#238636" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>
+<line x1="160.8" y1="76" x2="180" y2="76" stroke="#6E7681" stroke-width="1.5"/>
+<text x="170.4" y="70" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6E7681">x</text></svg>

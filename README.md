@@ -1,4 +1,9 @@
-# TUI Translator (`tran`)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/assets/lockups/tran-logo-dark-1074.png">
+    <img alt="tran — a fast, zero-config English ⇄ Russian terminal translator" src="docs/brand/assets/lockups/tran-logo-light-1074.png" width="420">
+  </picture>
+</p>
 
 [![CI](https://github.com/kharlamenkodev/tui-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kharlamenkodev/tui-translator/actions/workflows/ci.yml)
 
@@ -76,6 +81,11 @@ binary and attaches it to the GitHub Release that `install.sh` downloads:
 ```sh
 git tag v0.1.0 && git push origin v0.1.0
 ```
+
+## Brand
+
+Logo, wordmark, and color tokens live in [docs/brand](docs/brand) — see the
+[brand guide](docs/brand/README.md) for usage and variant selection.
 
 ## License
 
